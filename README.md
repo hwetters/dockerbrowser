@@ -23,6 +23,11 @@ This builds the jar when needed (without running the tests) and starts it. By ha
     mvn package
     java -jar target/dockerbrowser.jar
 
+Or without building the jar, which is handy during development:
+
+    mvn compile exec:java
+    mvn compile exec:java -Dexec.args="podman:nginx:alpine /etc"
+
 Each panel can be given a start location: a directory, `podman:IMAGE`, `docker:IMAGE` or
 `registry:HOST/IMAGE` (without a host, Docker Hub is used).
 
