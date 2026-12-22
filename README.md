@@ -1,9 +1,18 @@
 # Docker Browser
 
+[![Build](https://github.com/hwetters/dockerbrowser/actions/workflows/build.yml/badge.svg)](https://github.com/hwetters/dockerbrowser/actions/workflows/build.yml)
+
 A two-panel, read-only file manager (Java 21, Swing) for the local filesystem and for
 Docker and Podman images, with image comparison.
 
 ![Two images side by side after a comparison: green is only in one of them, yellow has differences inside](docs/comparison.png)
+
+## Download
+
+Get `dockerbrowser.jar` from the [latest release](https://github.com/hwetters/dockerbrowser/releases/latest).
+With Java 21 or later, start it with:
+
+    java -jar dockerbrowser.jar
 
 ## Build and run
 
@@ -126,4 +135,5 @@ Public License as published by the Free Software Foundation, either version 3 of
 option) any later version. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE) for details.
 
 The built jar includes these libraries under their own licenses: Apache Commons (Compress and what it needs),
-Gson, FlatLaf and java-diff-utils (Apache License 2.0), and zstd-jni (BSD).
+Gson, FlatLaf and java-diff-utils (Apache License 2.0), and [zstd-jni](licenses/zstd-jni.txt) with
+[Zstandard](licenses/zstd.txt) (BSD).

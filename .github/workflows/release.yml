@@ -1,0 +1,44 @@
+# Publishes the jar when a version tag such as v1.0.0 is pushed. The tag must match the version in pom.xml.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Check that the tag matches the version
+        run: |
+          version="$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but pom.xml has version $version"
+            exit 1
+          fi
+      - run: mvn -B -ntp package
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd target
+          sha256sum dockerbrowser.jar > dockerbrowser.jar.sha256
+          printf '%s\n\n    %s\n\n%s\n' \
+            'Needs Java 21 or later. Download `dockerbrowser.jar` and start it with:' \
+            'java -jar dockerbrowser.jar' \
+            'To open Docker or Podman images from this computer, the `docker` or `podman` command must be installed.' \
+            > notes.md
+          gh release create "$GITHUB_REF_NAME" dockerbrowser.jar dockerbrowser.jar.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Docker Browser ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md --generate-notes
